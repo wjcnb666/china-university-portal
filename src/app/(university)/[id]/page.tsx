@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation'
 import { getDb } from '@/lib/db'
 import Link from 'next/link'
 import PostCard from '@/components/PostCard'
@@ -13,11 +14,7 @@ export default async function UniversityDetailPage({
   const university = db.prepare('SELECT * FROM universities WHERE id = ?').get(params.id) as any
 
   if (!university) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <h1 className="text-2xl font-bold">大学不存在</h1>
-      </div>
-    )
+    notFound()
   }
 
   const posts = db.prepare(`
