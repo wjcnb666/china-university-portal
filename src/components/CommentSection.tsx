@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import type { Comment } from '@/types'
 
 interface Props {
@@ -76,7 +77,7 @@ export default function CommentSection({ postId, isLoggedIn }: Props) {
         </form>
       ) : (
         <p className="text-gray-500 mb-6">
-          请先 <a href="/login" className="text-blue-600">登录</a> 后发表评论
+          请先 <Link href="/login" className="text-blue-600">登录</Link> 后发表评论
         </p>
       )}
 
@@ -85,7 +86,7 @@ export default function CommentSection({ postId, isLoggedIn }: Props) {
           <div key={comment.id} className="border-b pb-4">
             <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
               <span>👤 {comment.userNickname || '匿名用户'}</span>
-              <span>{new Date(comment.createdAt).toLocaleDateString('zh-CN')}</span>
+              <span>{new Date(comment.created_at).toLocaleDateString('zh-CN')}</span>
             </div>
             <p className="text-gray-700">{comment.content}</p>
           </div>
