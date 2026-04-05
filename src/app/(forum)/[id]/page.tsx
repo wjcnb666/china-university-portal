@@ -1,6 +1,7 @@
 import { getDb } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notFound } from 'next/navigation'
 import CommentSection from '@/components/CommentSection'
 
 export default async function PostDetailPage({
@@ -20,11 +21,7 @@ export default async function PostDetailPage({
   `).get(params.id) as any
 
   if (!post) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <h1 className="text-2xl font-bold">帖子不存在</h1>
-      </div>
-    )
+    notFound()
   }
 
   return (
