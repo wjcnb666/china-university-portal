@@ -1,16 +1,18 @@
 import Link from 'next/link'
-import { getDb } from '@/lib/db'
+import { getDb, getAll } from '@/lib/db'
 import UniversityCard from '@/components/UniversityCard'
 import PostCard from '@/components/PostCard'
 
-export default function Home() {
-  const db = getDb()
+export const dynamic = 'force-dynamic'
+
+export default async function Home() {
+  const db = await getDb()
 
   // 获取前6所大学
-  const universities = db.prepare('SELECT * FROM universities LIMIT 6').all()
+  const universities = getAll(db, 'SELECT * FROM universities LIMIT 6')
 
   // 获取最新5篇帖子
-  const posts = db.prepare(`
+  const posts = getAll(db, `
     SELECT p.*, u.nickname as userNickname, uni.name as universityName,
            (SELECT COUNT(*) FROM comments WHERE post_id = p.id) as commentCount
     FROM posts p
@@ -18,7 +20,7 @@ export default function Home() {
     LEFT JOIN universities uni ON p.university_id = uni.id
     ORDER BY p.created_at DESC
     LIMIT 5
-  `).all()
+  `)
 
   return (
     <div>

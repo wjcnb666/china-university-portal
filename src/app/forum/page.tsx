@@ -1,19 +1,21 @@
-import { getDb } from '@/lib/db'
+import { getDb, getAll } from '@/lib/db'
 import Link from 'next/link'
 import PostCard from '@/components/PostCard'
 import type { Post } from '@/types'
 
-export default async function ForumPage() {
-  const db = getDb()
+export const dynamic = 'force-dynamic'
 
-  const posts = db.prepare(`
+export default async function ForumPage() {
+  const db = await getDb()
+
+  const posts = getAll(db, `
     SELECT p.*, u.nickname as userNickname, uni.name as universityName,
            (SELECT COUNT(*) FROM comments WHERE post_id = p.id) as commentCount
     FROM posts p
     LEFT JOIN users u ON p.user_id = u.id
     LEFT JOIN universities uni ON p.university_id = uni.id
     ORDER BY p.created_at DESC
-  `).all()
+  `)
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">

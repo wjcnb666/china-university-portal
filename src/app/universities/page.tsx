@@ -1,10 +1,12 @@
-import { getDb } from '@/lib/db'
+import { getDb, getAll } from '@/lib/db'
 import UniversityCard from '@/components/UniversityCard'
 import type { University } from '@/types'
 
+export const dynamic = 'force-dynamic'
+
 export default async function UniversitiesPage() {
-  const db = getDb()
-  const universities = db.prepare('SELECT * FROM universities ORDER BY name').all()
+  const db = await getDb()
+  const universities = getAll(db, 'SELECT * FROM universities ORDER BY name')
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">

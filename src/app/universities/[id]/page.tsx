@@ -1,30 +1,32 @@
 import { notFound } from 'next/navigation'
-import { getDb } from '@/lib/db'
+import { getDb, getOne, getAll } from '@/lib/db'
 import Link from 'next/link'
 import PostCard from '@/components/PostCard'
 import type { Post } from '@/types'
+
+export const dynamic = 'force-dynamic'
 
 export default async function UniversityDetailPage({
   params
 }: {
   params: { id: string }
 }) {
-  const db = getDb()
+  const db = await getDb()
 
-  const university = db.prepare('SELECT * FROM universities WHERE id = ?').get(params.id) as any
+  const university = getOne(db, 'SELECT * FROM universities WHERE id = ?', [params.id])
 
   if (!university) {
     notFound()
   }
 
-  const posts = db.prepare(`
+  const posts = getAll(db, `
     SELECT p.*, u.nickname as userNickname,
            (SELECT COUNT(*) FROM comments WHERE post_id = p.id) as commentCount
     FROM posts p
     LEFT JOIN users u ON p.user_id = u.id
     WHERE p.university_id = ?
     ORDER BY p.created_at DESC
-  `).all(params.id)
+  `, [params.id])
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">

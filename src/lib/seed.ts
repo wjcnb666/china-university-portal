@@ -1,4 +1,4 @@
-import { getDb } from './db'
+import { getDb, saveDb } from './db'
 import { v4 as uuidv4 } from 'uuid'
 
 const universities = [
@@ -24,8 +24,8 @@ const universities = [
   { name: '天津大学', province: '天津', city: '天津', type: '理工', level: '985/211' },
 ]
 
-export function seedUniversities(): void {
-  const db = getDb()
+export async function seedUniversities(): Promise<void> {
+  const db = await getDb()
 
   const insertStmt = db.prepare(`
     INSERT OR IGNORE INTO universities (id, name, province, city, type, level)
@@ -34,8 +34,9 @@ export function seedUniversities(): void {
 
   for (const uni of universities) {
     const id = uuidv4()
-    insertStmt.run(id, uni.name, uni.province, uni.city, uni.type, uni.level)
+    insertStmt.run([id, uni.name, uni.province, uni.city, uni.type, uni.level])
   }
 
+  saveDb()
   console.log(`Seeded ${universities.length} universities`)
 }

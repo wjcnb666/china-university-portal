@@ -1,24 +1,26 @@
-import { getDb } from '@/lib/db'
+import { getDb, getOne } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notFound } from 'next/navigation'
 import CommentSection from '@/components/CommentSection'
+
+export const dynamic = 'force-dynamic'
 
 export default async function PostDetailPage({
   params
 }: {
   params: { id: string }
 }) {
-  const db = getDb()
+  const db = await getDb()
   const session = await getServerSession(authOptions)
 
-  const post = db.prepare(`
+  const post = getOne(db, `
     SELECT p.*, u.nickname as userNickname, uni.name as universityName
     FROM posts p
     LEFT JOIN users u ON p.user_id = u.id
     LEFT JOIN universities uni ON p.university_id = uni.id
     WHERE p.id = ?
-  `).get(params.id) as any
+  `, [params.id])
 
   if (!post) {
     notFound()

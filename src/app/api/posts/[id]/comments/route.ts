@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getDb } from '@/lib/db'
+import { getDb, saveDb, getAll } from '@/lib/db'
 import { v4 as uuidv4 } from 'uuid'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -20,14 +20,15 @@ export async function POST(
       return NextResponse.json({ error: '请先登录' }, { status: 401 })
     }
 
-    const db = getDb()
+    const db = await getDb()
     const id = uuidv4()
     const userId = (session.user as any).id
 
-    db.prepare(`
-      INSERT INTO comments (id, post_id, user_id, content)
-      VALUES (?, ?, ?, ?)
-    `).run(id, params.id, userId, content)
+    const stmt = db.prepare('INSERT INTO comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)')
+    stmt.run([id, params.id, userId, content])
+    stmt.free()
+
+    saveDb()
 
     return NextResponse.json({ success: true, id })
   } catch (error) {
@@ -40,14 +41,14 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const db = getDb()
-    const comments = db.prepare(`
+    const db = await getDb()
+    const comments = getAll(db, `
       SELECT c.*, u.nickname as userNickname
       FROM comments c
       LEFT JOIN users u ON c.user_id = u.id
       WHERE c.post_id = ?
       ORDER BY c.created_at ASC
-    `).all(params.id)
+    `, [params.id])
 
     return NextResponse.json(comments)
   } catch (error) {

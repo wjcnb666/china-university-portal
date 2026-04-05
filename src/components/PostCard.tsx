@@ -20,7 +20,7 @@ export default function PostCard({ post }: Props) {
           <span>💬 {post.commentCount || 0}</span>
         </div>
         <p className="text-gray-400 text-xs mt-2">
-          {new Date(post.createdAt).toLocaleDateString('zh-CN')}
+          {new Date(post.created_at).toLocaleDateString('zh-CN')}
         </p>
       </div>
     </Link>

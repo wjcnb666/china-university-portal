@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server'
-import { getDb } from '@/lib/db'
+import { getDb, saveDb, getAll } from '@/lib/db'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { v4 as uuidv4 } from 'uuid'
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const universityId = searchParams.get('universityId')
 
-    const db = getDb()
+    const db = await getDb()
+
     let query = `
       SELECT p.*, u.nickname as userNickname, uni.name as universityName,
              (SELECT COUNT(*) FROM comments WHERE post_id = p.id) as commentCount
@@ -24,7 +28,7 @@ export async function GET(request: Request) {
 
     query += ' ORDER BY p.created_at DESC'
 
-    const posts = db.prepare(query).all(...params)
+    const posts = getAll(db, query, params)
 
     return NextResponse.json(posts)
   } catch (error) {
@@ -40,21 +44,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '标题和内容不能为空' }, { status: 400 })
     }
 
-    // 从session获取用户ID (简化处理，实际应从token获取)
-    const session = await import('next-auth').then(m => m.getServerSession(m.authOptions))
+    const session = await getServerSession(authOptions)
     if (!session?.user) {
       return NextResponse.json({ error: '请先登录' }, { status: 401 })
     }
 
-    const db = getDb()
-    const { v4: uuidv4 } = await import('uuid')
+    const db = await getDb()
     const id = uuidv4()
     const userId = (session.user as any).id
 
-    db.prepare(`
-      INSERT INTO posts (id, user_id, university_id, title, content)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(id, userId, universityId || null, title, content)
+    const stmt = db.prepare('INSERT INTO posts (id, user_id, university_id, title, content) VALUES (?, ?, ?, ?, ?)')
+    stmt.run([id, userId, universityId || null, title, content])
+    stmt.free()
+
+    saveDb()
 
     return NextResponse.json({ success: true, id })
   } catch (error) {

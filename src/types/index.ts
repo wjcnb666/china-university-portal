@@ -4,7 +4,7 @@ export interface User {
   nickname: string
   avatar?: string
   role: 'user' | 'admin'
-  createdAt: string
+  created_at: string
 }
 
 export interface University {
@@ -16,28 +16,28 @@ export interface University {
   level: string
   logo?: string
   description?: string
-  createdAt: string
+  created_at: string
 }
 
 export interface Post {
   id: string
-  userId: string
+  user_id: string
   userNickname?: string
-  universityId?: string
+  university_id?: string
   universityName?: string
   title: string
   content: string
-  createdAt: string
+  created_at: string
   commentCount?: number
 }
 
 export interface Comment {
   id: string
-  postId: string
-  userId: string
+  post_id: string
+  user_id: string
   userNickname?: string
   content: string
-  createdAt: string
+  created_at: string
 }
 
 export interface ApiResponse<T> {

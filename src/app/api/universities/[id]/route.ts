@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server'
-import { getDb } from '@/lib/db'
+import { getDb, getOne } from '@/lib/db'
 
 export async function GET(
   request: Request,
   { params }: { params: { id: string } }
 ) {
   try {
-    const db = getDb()
-    const university = db.prepare('SELECT * FROM universities WHERE id = ?').get(params.id)
+    const db = await getDb()
+    const university = getOne(db, 'SELECT * FROM universities WHERE id = ?', [params.id])
 
     if (!university) {
       return NextResponse.json({ error: '大学不存在' }, { status: 404 })

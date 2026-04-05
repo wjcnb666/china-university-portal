@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getDb } from '@/lib/db'
+import { getDb, getAll } from '@/lib/db'
 
 export async function GET(request: Request) {
   try {
@@ -7,7 +7,8 @@ export async function GET(request: Request) {
     const province = searchParams.get('province')
     const type = searchParams.get('type')
 
-    const db = getDb()
+    const db = await getDb()
+
     let query = 'SELECT * FROM universities WHERE 1=1'
     const params: any[] = []
 
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
 
     query += ' ORDER BY name'
 
-    const universities = db.prepare(query).all(...params)
+    const universities = getAll(db, query, params)
 
     return NextResponse.json(universities)
   } catch (error) {

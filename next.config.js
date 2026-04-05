@@ -1,11 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    serverComponentsExternalPackages: ['better-sqlite3']
-  },
   images: {
     domains: ['localhost'],
     unoptimized: true
+  },
+  experimental: {
+    // sql.js uses WebAssembly and can't be bundled for static generation
+    serverComponentsExternalPackages: ['sql.js']
   }
 }
 

@@ -1,7 +1,7 @@
 import { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
-import { getDb } from './db'
+import { getDb, getOne } from './db'
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -16,8 +16,8 @@ export const authOptions: NextAuthOptions = {
           throw new Error('请输入邮箱和密码')
         }
 
-        const db = getDb()
-        const user = db.prepare('SELECT * FROM users WHERE email = ?').get(credentials.email) as any
+        const db = await getDb()
+        const user = getOne(db, 'SELECT * FROM users WHERE email = ?', [credentials.email])
 
         if (!user) {
           throw new Error('用户不存在')

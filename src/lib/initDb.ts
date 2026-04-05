@@ -1,7 +1,7 @@
-import { getDb } from './db'
+import { getDb, saveDb } from './db'
 
-export function initDb(): void {
-  const db = getDb()
+export async function initDb(): Promise<void> {
+  const db = await getDb()
 
   // 创建用户表
   db.exec(`
@@ -58,8 +58,9 @@ export function initDb(): void {
     )
   `)
 
+  saveDb()
   console.log('Database initialized successfully')
 }
 
-// 自动初始化
-initDb()
+// 导出为异步函数，需要手动调用
+// 不再自动初始化，避免在模块加载时触发异步操作
